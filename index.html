@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equação Quadrática Solver - Projeto Educacional</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Cabeçalho com informações do desenvolvedor -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>Equação Quadrática Solver</h1>
+            </div>
+            <div class="developer-info">
+                <span>Desenvolvido por : Ryan Nicolas</span>
+            </div>
+            <div class="header-controls">
+                <button id="theme-toggle" class="icon-btn" title="Alternar tema">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button id="voice-toggle" class="icon-btn" title="Entrada por voz">
+                    <i class="fas fa-microphone"></i>
+                </button>
+                <button id="show-qr" class="icon-btn" title="Mostrar QR Code">
+                    <i class="fas fa-qrcode"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="app-container">
+            <!-- Painel principal com entrada de dados -->
+            <section class="input-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calculator"></i> Resolver Equação Quadrática</h2>
+                    <p class="subtitle">Insira os coeficientes da equação na forma: <strong>ax² + bx + c = 0</strong></p>
+                </div>
+                
+                <div class="equation-display">
+                    <div class="equation-container">
+                        <span id="equation-preview">ax² + bx + c = 0</span>
+                    </div>
+                    <div class="formula">
+                        <p>Fórmula de Bhaskara: <span class="formula-text">x = [-b ± √(b² - 4ac)] / 2a</span></p>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="input-field">
+                            <label for="coef-a">Coeficiente a:</label>
+                            <div class="input-with-icon">
+                                <input type="number" id="coef-a" step="any" value="1" required>
+                                <span class="input-icon">x²</span>
+                            </div>
+                            <small class="input-help">Não pode ser zero (a ≠ 0)</small>
+                        </div>
+                        
+                        <div class="input-field">
+                            <label for="coef-b">Coeficiente b:</label>
+                            <div class="input-with-icon">
+                                <input type="number" id="coef-b" step="any" value="-3" required>
+                                <span class="input-icon">x</span>
+                            </div>
+                        </div>
+                        
+                        <div class="input-field">
+                            <label for="coef-c">Coeficiente c:</label>
+                            <div class="input-with-icon">
+                                <input type="number" id="coef-c" step="any" value="2" required>
+                                <span class="input-icon">= 0</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-controls">
+                        <button id="calculate-btn" class="btn primary-btn">
+                            <i class="fas fa-calculator"></i> Calcular Raízes
+                        </button>
+                        <button id="clear-btn" class="btn secondary-btn">
+                            <i class="fas fa-broom"></i> Limpar
+                        </button>
+                        <button id="random-btn" class="btn secondary-btn">
+                            <i class="fas fa-random"></i> Exemplo Aleatório
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Entrada por voz -->
+                <div id="voice-input-container" class="voice-input-container hidden">
+                    <div class="voice-input-header">
+                        <h3><i class="fas fa-microphone"></i> Entrada por Voz</h3>
+                        <button id="close-voice" class="icon-btn small">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <p class="voice-instructions">Fale os coeficientes no formato: "a igual a 2, b igual a -3, c igual a 5"</p>
+                    <div class="voice-controls">
+                        <button id="start-voice" class="btn voice-btn">
+                            <i class="fas fa-microphone"></i> Iniciar Reconhecimento de Voz
+                        </button>
+                        <div id="voice-status" class="voice-status">Clique para começar</div>
+                    </div>
+                    <div id="voice-result" class="voice-result"></div>
+                </div>
+            </section>
+            
+            <!-- Resultados e gráfico -->
+            <section class="results-section">
+                <div class="results-container">
+                    <h3><i class="fas fa-chart-bar"></i> Resultados</h3>
+                    
+                    <div id="results" class="results-content">
+                        <div class="placeholder-results">
+                            <p>Insira os coeficientes e clique em "Calcular Raízes" para ver os resultados.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="delta-display">
+                        <h4>Discriminante (Δ)</h4>
+                        <div id="delta-value" class="delta-value">b² - 4ac</div>
+                        <p id="delta-interpretation">O discriminante determina a natureza das raízes.</p>
+                    </div>
+                </div>
+                
+                <div class="graph-container">
+                    <h3><i class="fas fa-chart-line"></i> Gráfico da Parábola</h3>
+                    <div class="graph-wrapper">
+                        <canvas id="quadratic-chart"></canvas>
+                    </div>
+                    <div class="graph-info">
+                        <p id="graph-info-text">O gráfico será exibido após o cálculo das raízes.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Histórico de cálculos -->
+            <section class="history-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-history"></i> Histórico de Cálculos</h3>
+                    <button id="clear-history" class="btn small-btn">Limpar Histórico</button>
+                </div>
+                <div id="history-container" class="history-container">
+                    <div class="history-placeholder">
+                        <p>Nenhum cálculo realizado ainda.</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- QR Code Modal -->
+            <div id="qr-modal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3><i class="fas fa-qrcode"></i> QR Code para Acesso Mobile</h3>
+                        <button id="close-qr" class="icon-btn small">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Escaneie este código QR para acessar a ferramenta no seu celular:</p>
+                        <div id="qrcode"></div>
+                        <p class="qr-note">O QR Code será gerado automaticamente quando você acessar a página online.</p>
+                        <div class="alert info-alert">
+                            <i class="fas fa-info-circle"></i>
+                            <p>Para gerar o QR Code funcional, esta página precisa estar hospedada em um servidor web.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Jogo da Forca (segunda tela) -->
+            <section id="hangman-section" class="hangman-section hidden">
+                <div class="section-header">
+                    <h3><i class="fas fa-gamepad"></i> Jogo da Forca Matemático</h3>
+                    <button id="back-to-calc" class="btn secondary-btn">
+                        <i class="fas fa-arrow-left"></i> Voltar para Calculadora
+                    </button>
+                </div>
+                <div class="hangman-container">
+                    <div class="hangman-game">
+                        <div class="hangman-drawing">
+                            <div class="hangman-stage">
+                                <div class="stage-part" id="stage-base"></div>
+                                <div class="stage-part" id="stage-pole"></div>
+                                <div class="stage-part" id="stage-beam"></div>
+                                <div class="stage-part" id="stage-rope"></div>
+                                <div class="stage-part" id="stage-head"></div>
+                                <div class="stage-part" id="stage-body"></div>
+                                <div class="stage-part" id="stage-left-arm"></div>
+                                <div class="stage-part" id="stage-right-arm"></div>
+                                <div class="stage-part" id="stage-left-leg"></div>
+                                <div class="stage-part" id="stage-right-leg"></div>
+                            </div>
+                            <div class="hangman-status">
+                                <p>Erros: <span id="errors-count">0</span> / 10</p>
+                            </div>
+                        </div>
+                        
+                        <div class="hangman-word">
+                            <h4>Palavra Secreta (Termo Matemático):</h4>
+                            <div id="word-display" class="word-display">
+                                _ _ _ _ _ _ _ _
+                            </div>
+                        </div>
+                        
+                        <div class="hangman-controls">
+                            <div class="letter-buttons" id="letter-buttons">
+                                <!-- Letras serão geradas por JavaScript -->
+                            </div>
+                            
+                            <div class="hangman-buttons">
+                                <button id="new-game" class="btn primary-btn">
+                                    <i class="fas fa-play"></i> Novo Jogo
+                                </button>
+                                <button id="hint-btn" class="btn secondary-btn">
+                                    <i class="fas fa-lightbulb"></i> Dica
+                                </button>
+                                <div class="hangman-category">
+                                    <p>Categoria: <strong>Termos Matemáticos</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hangman-messages">
+                            <div id="game-message" class="game-message"></div>
+                            <div id="used-letters" class="used-letters">
+                                Letras usadas: <span id="letters-used">Nenhuma</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Botão para alternar para o jogo da forca -->
+            <div class="extra-features">
+                <button id="toggle-hangman" class="btn feature-btn">
+                    <i class="fas fa-gamepad"></i> Jogar Jogo da Forca
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Alertas para o usuário -->
+    <div id="alerts-container" class="alerts-container"></div>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-info">
+                <p><i class="fas fa-graduation-cap"></i> Ferramenta Educacional para o Aprendizado de Equações Quadráticas</p>
+                <p class="footer-links">
+                    <a href="#" id="show-readme"><i class="fas fa-file-alt"></i> Ver README</a>
+                    |
+                    <a href="#" id="show-alerts"><i class="fas fa-exclamation-triangle"></i> Ajuda e Alertas</a>
+                </p>
+            </div>
+            <div class="footer-copy">
+                <p>&copy; 2025 Projeto do Ryan. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal para README -->
+    <div id="readme-modal" class="modal hidden">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> README - Instruções de Uso</h3>
+                <button id="close-readme" class="icon-btn small">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="readme-content">
+                    <!-- Conteúdo será inserido por JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Alertas -->
+    <div id="alerts-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Ajuda e Alertas</h3>
+                <button id="close-alerts" class="icon-btn small">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="alerts-content">
+                    <!-- Conteúdo será inserido por JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
